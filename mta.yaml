@@ -1,0 +1,37 @@
+_schema-version: "3.2"
+ID: v2-pre-post-hook-app
+version: 0.0.1
+
+modules:
+  - name: v2-pre-post-hook-app
+    type: nodejs
+    path: .
+    parameters:
+      memory: 128M
+      instances: 1
+      buildpack: nodejs_buildpack
+      routes:
+        - route: v2-pre-post-hook-app.cfapps.us10-001.hana.ondemand.com
+
+    properties:
+      OPTIMIZE_MEMORY: "true"
+    requires:
+      - name: generic-custom-app-access-xsuaa #svc2-xsuaa        # ← binds XSUAA to your app
+      - name: generic-cxb400-dest #s4-destination # ← add this
+
+resources:
+  - name: generic-custom-app-access-xsuaa #svc2-xsuaa
+    type: org.cloudfoundry.existing-service # ← use existing, don't recreate instead org.cloudfoundry.managed-service
+    parameters:
+      service-name: generic-custom-app-access-xsuaa
+      #skip-service-updates: true
+      #service: xsuaa
+      #service-plan: application
+      #path: ./xs-security.json # ← auto creates using your security config
+  - name: generic-cxb400-dest #s4-destination # ← add this
+    type: org.cloudfoundry.existing-service #org.cloudfoundry.managed-service
+    parameters:
+      service-name: generic-cxb400-dest
+      #skip-service-updates: true
+      #service: destination
+      #service-plan: lite
